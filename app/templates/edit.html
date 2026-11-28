@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ entry.site }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <form class="card glass auth-card" method="post">
+    <h1 class="card-title">Edit entry</h1>
+    {% include "_entry_fields.html" %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn btn-ghost" href="{{ url_for('vault.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

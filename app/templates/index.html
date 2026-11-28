@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Password Generator{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <div class="card glass">
+    <h1 class="card-title">Strong Password Generator</h1>
+
+    <div class="output-row">
+      <input id="generated" class="input mono" type="text" readonly
+             placeholder="Press Generate" aria-label="Generated password" />
+      <button id="copyGenerated" class="btn btn-secondary" type="button">Copy</button>
+    </div>
+
+    {% with target="generated" %}{% include "_strength.html" %}{% endwith %}
+
+    <label class="field-label" for="length">
+      Length: <output id="lengthValue" for="length">16</output>
+    </label>
+    <input id="length" class="range" type="range" min="8" max="64" value="16" />
+
+    <fieldset class="checks">
+      <legend class="sr-only">Character types</legend>
+      <label><input type="checkbox" id="optLower" checked /> Lowercase (a-z)</label>
+      <label><input type="checkbox" id="optUpper" checked /> Uppercase (A-Z)</label>
+      <label><input type="checkbox" id="optDigits" checked /> Numbers (0-9)</label>
+      <label><input type="checkbox" id="optSymbols" checked /> Symbols (!@#…)</label>
+      <label><input type="checkbox" id="optAmbiguous" /> Avoid look-alikes (O 0 l 1 I)</label>
+    </fieldset>
+
+    <div class="actions">
+      <button id="generateBtn" class="btn btn-primary" type="button">Generate</button>
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-ghost" href="{{ url_for('vault.index') }}">Open my vault →</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('auth.register') }}">Create a vault to save passwords →</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card glass">
+    <h2 class="card-title">Evaluate Your Own Password</h2>
+
+    <div class="output-row">
+      <input id="customPassword" class="input" type="password" autocomplete="off"
+             placeholder="Type a password" aria-label="Password to evaluate" />
+      <button class="btn btn-secondary js-toggle-visibility" type="button" data-target="customPassword">Show</button>
+    </div>
+
+    {% with target="customPassword" %}{% include "_strength.html" %}{% endwith %}
+
+    <div class="actions">
+      <button id="breachBtn" class="btn btn-primary" type="button">Check data breaches</button>
+      <label class="toggle"><input type="checkbox" id="voiceToggle" /> Read result aloud</label>
+    </div>
+    <p id="breachResult" class="breach-result" aria-live="polite"></p>
+
+    <p class="hint">
+      Your password never leaves your browser. The breach check uses
+      <em>k-anonymity</em>: only the first 5 characters of its SHA-1 hash are sent
+      to the Have I Been Pwned API.
+    </p>
+  </div>
+</section>
+
+<section class="card faq">
+  <h2 class="card-title">Frequently Asked Questions</h2>
+
+  <details>
+    <summary>What makes a password strong?</summary>
+    <p>Length matters most. A strong password is at least 12–16 characters, mixes
+      lowercase, uppercase, numbers and symbols, and is not a dictionary word,
+      a name or a pattern like <code>qwerty</code> or <code>123456</code>.</p>
+  </details>
+
+  <details>
+    <summary>How is the strength score calculated?</summary>
+    <p>The meter estimates entropy in bits: <code>length × log2(character pool size)</code>,
+      then applies penalties for common passwords, repeated characters and sequences.
+      The crack-time estimate assumes an offline attacker trying 10 billion guesses per second.</p>
+  </details>
+
+  <details>
+    <summary>Is the generator really random?</summary>
+    <p>Yes. It uses the browser's cryptographically secure generator
+      (<code>crypto.getRandomValues</code>) with rejection sampling, so every character
+      is equally likely. <code>Math.random()</code> is not suitable for passwords.</p>
+  </details>
+
+  <details>
+    <summary>Should I use a different password for every account?</summary>
+    <p>Yes. When one site is breached, attackers try the leaked email/password pairs on
+      other sites (credential stuffing). Unique passwords stop one leak from becoming many.</p>
+  </details>
+
+  <details>
+    <summary>How does Melia store my saved passwords?</summary>
+    <p>Your master password is never stored — only a salted scrypt hash. Saved site passwords
+      are encrypted with Fernet (AES + HMAC) before they reach the database and are only
+      decrypted when you press <em>Show</em> or <em>Copy</em>.</p>
+  </details>
+
+  <details>
+    <summary>What are some of the worst passwords?</summary>
+    <p>Lists of leaked passwords are dominated by entries like <code>123456</code>,
+      <code>password</code>, <code>qwerty</code>, <code>111111</code> and <code>iloveyou</code>.
+      The meter flags these immediately.</p>
+  </details>
+</section>
+{% endblock %}

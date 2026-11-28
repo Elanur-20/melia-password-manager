@@ -1,0 +1,32 @@
+{# Shared fields for the add / edit forms. `entry` is optional. #}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+<div class="entry-fields">
+  <div class="field">
+    <label class="field-label" for="site">Site</label>
+    <input class="input" id="site" name="site" type="text" required maxlength="255"
+           placeholder="e.g. github.com" value="{{ entry.site if entry else '' }}" />
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="entryUsername">Username / e-mail <span class="muted">(optional)</span></label>
+    <input class="input" id="entryUsername" name="username" type="text" maxlength="255"
+           autocomplete="off" value="{{ (entry.username or '') if entry else '' }}" />
+  </div>
+
+  <div class="field field-password">
+    <div class="label-row">
+      <label class="field-label" for="entryPassword">
+        {% if entry %}New password <span class="muted">(empty = keep current)</span>{% else %}Password{% endif %}
+      </label>
+      <button class="link-btn js-fill-generated" type="button" data-target="entryPassword"
+              title="Fill in a random 20-character password">⚡ Generate</button>
+    </div>
+    <div class="output-row">
+      <input class="input mono" id="entryPassword" name="password" type="password"
+             autocomplete="new-password" {% if not entry %}required{% endif %} />
+      <button class="btn btn-secondary js-toggle-visibility" type="button" data-target="entryPassword">Show</button>
+    </div>
+    {% with target="entryPassword" %}{% include "_strength.html" %}{% endwith %}
+  </div>
+</div>

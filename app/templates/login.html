@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <form class="card glass auth-card" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <h1 class="card-title center">Login</h1>
+
+    <label class="field-label" for="username">Username</label>
+    <input class="input" id="username" name="username" type="text" required
+           autocomplete="username" value="{{ username or '' }}" autofocus />
+
+    <label class="field-label" for="password">Master password</label>
+    <div class="output-row">
+      <input class="input" id="password" name="password" type="password" required
+             autocomplete="current-password" />
+      <button class="btn btn-secondary js-toggle-visibility" type="button" data-target="password">Show</button>
+    </div>
+
+    <label class="toggle"><input type="checkbox" name="remember" /> Remember me</label>
+
+    <button class="btn btn-primary btn-block" type="submit">Login</button>
+    <p class="center muted">No account? <a href="{{ url_for('auth.register') }}">Sign up</a></p>
+  </form>
+</div>
+{% endblock %}
